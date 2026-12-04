@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Managing Global State in React with Context API and Custom Hooks | Debojyoti Majumder</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --border: #e5e7eb;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      padding: 2rem 1.25rem;
+    }
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: #eff6ff;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      color: #111827;
+      margin-bottom: 0.75rem;
+    }
+    .meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    h2 {
+      font-size: 1.35rem;
+      color: #111827;
+      margin: 2rem 0 0.75rem;
+    }
+    p { margin-bottom: 1.15rem; }
+    ul {
+      margin: 0.5rem 0 1.25rem 1.5rem;
+    }
+    li { margin-bottom: 0.5rem; }
+    code {
+      font-family: "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.88em;
+      background: #f3f4f6;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      color: #b91c1c;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <span class="tag">Frontend Engineering</span>
+      <h1>Managing Global State in React with Context API and Custom Hooks</h1>
+      <p class="meta">By <strong>Debojyoti Majumder</strong> &middot; Full-Stack Developer</p>
+    </header>
+
+    <article>
+      <p>
+        Prop drilling is one of the fastest ways to make a React codebase hard to maintain. When you have to pass user session data, shopping cart items, or wishlist states through four layers of intermediate components that don't even use them, refactoring becomes painful.
+      </p>
+      <p>
+        While external libraries like Redux are great for massive enterprise apps, React's built-in <strong>Context API paired with custom hooks</strong> handles complex e-commerce and dashboard state cleanly with zero extra dependencies.
+      </p>
+
+      <h2>1. Group State by Domain, Not One Giant Store</h2>
+      <p>
+        A common mistake is dumping all application state into a single <code>AppContext</code>. Whenever any value in that context updates, every consumer re-renders. Instead, split contexts by responsibility:
+      </p>
+      <ul>
+        <li><strong><code>AuthContext</code>:</strong> Stores the logged-in user profile, token state, and login/logout handlers for protected routes.</li>
+        <li><strong><code>CartContext</code>:</strong> Manages cart items, quantity increments, size selections, and itemized price breakdowns.</li>
+        <li><strong><code>WishlistContext</code>:</strong> Tracks saved items and handles one-click "Move to Wishlist" or "Move to Cart" transitions.</li>
+      </ul>
+
+      <h2>2. Encapsulate Logic in Custom Hooks</h2>
+      <p>
+        Rather than importing <code>useContext</code> and <code>CartContext</code> in every component, wrap the context consumption inside a dedicated custom hook. This keeps component code readable and catches misuse early if a component renders outside its provider:
+      </p>
+      <pre><code>// context/CartContext.jsx
+import { createContext, useContext } from 'react';
+
+const CartContext = createContext(null);
+
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error('useCart must be used within a CartProvider');
+  }
+  return context;
+};</code></pre>
+
+      <h2>3. Persist State Across Refreshes</h2>
+      <p>
+        In an e-commerce workflow, losing a user's cart on page reload breaks the experience. Syncing context changes to <code>localStorage</code> for guest sessions—and hydrating from your backend API once a user logs in—gives users seamless persistence without complicating UI components.
+      </p>
+    </article>
+
+    <footer>
+      Written by Debojyoti Majumder &bull; React &amp; State Management
+    </footer>
+  </main>
+</body>
+</html>
